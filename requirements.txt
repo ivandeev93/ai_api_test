@@ -1,0 +1,17 @@
+fastapi
+uvicorn[standard]
+
+pydantic
+pydantic-settings
+
+python-dotenv
+
+httpx
+
+aiosmtplib
+
+python-json-logger
+
+pytest
+
+email-validator
