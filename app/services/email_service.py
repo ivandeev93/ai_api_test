@@ -3,8 +3,8 @@ from email.message import EmailMessage
 import aiosmtplib
 
 from app.core.config import settings
+from app.core.exceptions import EmailServiceException
 from app.core.logger import logger
-
 
 
 class EmailService:
@@ -26,7 +26,8 @@ class EmailService:
 
         try:
             logger.info(
-                f"SMTP connection: host={settings.SMTP_HOST}, "
+                f"SMTP connection: "
+                f"host={settings.SMTP_HOST}, "
                 f"port={settings.SMTP_PORT}, "
                 f"user={settings.SMTP_USER}"
             )
@@ -40,7 +41,6 @@ class EmailService:
             if not settings.SMTP_PASSWORD:
                 raise ValueError("SMTP_PASSWORD is empty")
 
-
             await aiosmtplib.send(
                 message,
                 hostname=settings.SMTP_HOST,
@@ -51,11 +51,11 @@ class EmailService:
                 timeout=10,
             )
 
-            logger.info(f"Email sent to {recipient}")
+            logger.info(f"Email successfully sent to {recipient}")
 
         except Exception as exc:
-            logger.exception("Failed to send email")
-            raise
+            logger.exception(exc)
+            raise EmailServiceException()
 
     async def send_owner_notification(
         self,

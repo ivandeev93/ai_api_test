@@ -1,11 +1,13 @@
-from pydantic_settings import BaseSettings, SettingsConfigDict
 from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 
 class Settings(BaseSettings):
+
     APP_NAME: str
     APP_VERSION: str
     DEBUG: bool
@@ -14,6 +16,7 @@ class Settings(BaseSettings):
     PORT: int
 
     OPENAI_API_KEY: str = ""
+    OPENAI_MODEL: str = "gpt-4.1-mini"
 
     SMTP_HOST: str = ""
     SMTP_PORT: int = 587
@@ -26,10 +29,20 @@ class Settings(BaseSettings):
     RATE_LIMIT_REQUESTS: int = 5
     RATE_LIMIT_WINDOW: int = 60
 
+    CORS_ORIGINS: str = "http://localhost:3000"
+
     model_config = SettingsConfigDict(
         env_file=".env",
         extra="ignore",
     )
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        return [
+            origin.strip()
+            for origin in self.CORS_ORIGINS.split(",")
+            if origin.strip()
+        ]
 
 
 settings = Settings()

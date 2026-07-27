@@ -44,7 +44,6 @@ async def app_exception_handler(
     request: Request,
     exc: AppException,
 ):
-
     logger.warning(
         f"{request.url.path} | {exc.message}"
     )
@@ -61,7 +60,6 @@ async def global_exception_handler(
     request: Request,
     exc: Exception,
 ):
-
     logger.exception(exc)
 
     return JSONResponse(

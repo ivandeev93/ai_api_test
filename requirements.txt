@@ -13,5 +13,7 @@ aiosmtplib
 python-json-logger
 
 pytest
+pytest-asyncio
+httpx
 
 email-validator

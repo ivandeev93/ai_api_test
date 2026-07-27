@@ -1,3 +1,6 @@
+from app.core.exceptions import EmailServiceException
+from app.core.logger import logger
+
 from app.schemas.contact import ContactRequest, ContactResponse
 
 from app.services.ai_service import ai_service
@@ -7,15 +10,19 @@ from app.services.metrics_service import metrics_service
 
 class ContactService:
 
-    async def process_contact(self, data: ContactRequest) -> ContactResponse:
+    async def process_contact(
+        self,
+        data: ContactRequest,
+    ) -> ContactResponse:
 
-        # считаем успешное обращение
         metrics_service.increment("total_requests")
 
-        # AI анализ комментария
-        ai_result = await ai_service.analyze_comment(data.comment)
+        ai_result = await ai_service.analyze_comment(
+            data.comment,
+        )
 
-        # письмо владельцу сайта
+        # Основное письмо владельцу сайта.
+        # Если оно не отправилось — считаем запрос неуспешным.
         await email_service.send_owner_notification(
             name=data.name,
             email=data.email,
@@ -25,11 +32,21 @@ class ContactService:
             sentiment=ai_result.sentiment.value,
         )
 
-        # письмо пользователю
-        await email_service.send_user_confirmation(
-            recipient=data.email,
-            name=data.name,
-        )
+        # Копия пользователю.
+        # Если не получилось отправить —
+        # обращение всё равно считается успешным.
+        try:
+            await email_service.send_user_confirmation(
+                recipient=data.email,
+                name=data.name,
+            )
+
+        except EmailServiceException:
+
+            logger.warning(
+                "Failed to send confirmation email "
+                f"to {data.email}"
+            )
 
         return ContactResponse(
             success=True,
