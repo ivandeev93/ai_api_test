@@ -6,10 +6,7 @@ from app.services.contact_service import contact_service
 from app.services.rate_limit_service import rate_limit_service
 
 
-router = APIRouter(
-    prefix="/api/contact",
-    tags=["Contact"],
-)
+router = APIRouter(prefix="/api/contact", tags=["Contact"])
 
 
 @router.post(
@@ -18,10 +15,7 @@ router = APIRouter(
     status_code=status.HTTP_201_CREATED,
     summary="Create a new contact request",
 )
-async def send_contact(
-    request: Request,
-    body: ContactRequest,
-):
+async def send_contact(request: Request, body: ContactRequest):
 
     client_ip = (
         request.headers.get("X-Forwarded-For")

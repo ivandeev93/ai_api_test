@@ -15,8 +15,9 @@ class Settings(BaseSettings):
     HOST: str
     PORT: int
 
-    OPENAI_API_KEY: str = ""
-    OPENAI_MODEL: str = "gpt-4.1-mini"
+    # Gemini AI
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-2.5-flash"
 
     SMTP_HOST: str = ""
     SMTP_PORT: int = 587

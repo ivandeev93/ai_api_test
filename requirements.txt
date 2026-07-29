@@ -17,3 +17,4 @@ pytest-asyncio
 httpx
 
 email-validator
+ google-genai==2.14.0

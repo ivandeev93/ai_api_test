@@ -1,6 +1,8 @@
 from email.message import EmailMessage
+import ssl
 
 import aiosmtplib
+import certifi
 
 from app.core.config import settings
 from app.core.exceptions import EmailServiceException
@@ -24,7 +26,12 @@ class EmailService:
 
         message.set_content(body)
 
+        ssl_context = ssl.create_default_context(
+            cafile=certifi.where()
+        )
+
         try:
+
             logger.info(
                 f"SMTP connection: "
                 f"host={settings.SMTP_HOST}, "
@@ -32,30 +39,29 @@ class EmailService:
                 f"user={settings.SMTP_USER}"
             )
 
-            if not settings.SMTP_HOST:
-                raise ValueError("SMTP_HOST is empty")
-
-            if not settings.SMTP_USER:
-                raise ValueError("SMTP_USER is empty")
-
-            if not settings.SMTP_PASSWORD:
-                raise ValueError("SMTP_PASSWORD is empty")
-
             await aiosmtplib.send(
                 message,
                 hostname=settings.SMTP_HOST,
                 port=settings.SMTP_PORT,
                 username=settings.SMTP_USER,
                 password=settings.SMTP_PASSWORD,
-                use_tls=True,
+                start_tls=True,
+                tls_context=ssl_context,
                 timeout=10,
             )
 
-            logger.info(f"Email successfully sent to {recipient}")
+            logger.info(
+                f"Email successfully sent to {recipient}"
+            )
 
         except Exception as exc:
-            logger.exception(exc)
+
+            logger.exception(
+                f"SMTP error: {exc}"
+            )
+
             raise EmailServiceException()
+
 
     async def send_owner_notification(
         self,
@@ -89,6 +95,7 @@ Sentiment: {sentiment}
             subject="New contact request",
             body=body,
         )
+
 
     async def send_user_confirmation(
         self,
