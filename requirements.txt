@@ -3,18 +3,13 @@ uvicorn[standard]
 
 pydantic
 pydantic-settings
-
 python-dotenv
-
-httpx
+email-validator
 
 aiosmtplib
+certifi
 
-python-json-logger
+google-genai==2.14.0
 
 pytest
 pytest-asyncio
-httpx
-
-email-validator
- google-genai==2.14.0
